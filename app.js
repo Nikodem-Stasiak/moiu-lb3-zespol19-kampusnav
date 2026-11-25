@@ -28,9 +28,9 @@ document.getElementById('btn-report').addEventListener('click', () => goToScreen
 document.getElementById('main-search-btn').addEventListener('click', () => {
     const query = document.getElementById('main-search').value.trim();
     if (query) {
-        alert(Wyszukuję: "${query}" -> Przenoszę do katalogu sal.);
+        alert(`Wyszukuje: "${query}" -> Przenosze do katalogu sal.`);
         goToScreen('catalog');
     } else {
-        alert('Wpisz najpierw numer sali lub nazwę miejsca!');
+        alert('Wpisz najpierw numer sali lub nazw� miejsca!');
     }
 });
