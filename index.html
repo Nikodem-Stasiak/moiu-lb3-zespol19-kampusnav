@@ -1,93 +1,180 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KampusNav – Przewodnik po kampusie</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KampusNav – Przewodnik po budynkach kampusu</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- Pasek górny z nawigacją -->
-  <header class="app-header">
-    <div class="logo">
-      <span class="logo-icon">🏛️</span>
-      <strong>KampusNav</strong>
-      <span class="badge">Zespół 19</span>
-    </div>
-    <nav class="nav-links">
-      <button class="nav-btn active" id="btn-home">Start</button>
-      <button class="nav-btn" id="btn-catalog">Katalog sal</button>
-      <button class="nav-btn btn-danger" id="btn-report">⚠️ Zgłoś usterkę</button>
-    </nav>
-  </header>
-
-  <!-- Główny kontener ekranów (Model Oś i Szprychy) -->
-  <main class="container">
-
-    <!-- EKRAN 1: START (HUB) -->
-    <section id="screen-home" class="screen active">
-      <div class="hero-card">
-        <h1>Gdzie dzisiaj masz zajęcia?</h1>
-        <p>Wpisz numer sali, kawiarnię lub dziekanat, aby sprawdzić trasę dojścia i windę.</p>
-        
-        <div class="search-box">
-          <input type="text" id="main-search" placeholder="np. Sala 208, Dziekanat, Winda..." />
-          <button id="main-search-btn" class="btn-primary">Szukaj</button>
+    <!-- RAMY GRAFICZNE: WSPÓLNY NAGŁÓWEK -->
+    <header class="app-header">
+        <div class="header-inner">
+            <a href="#start" class="brand-logo">
+                <span class="logo-icon">🏛️</span>
+                <span class="brand-name">KampusNav</span>
+                <span class="team-badge">Zespół 19</span>
+            </a>
+            <nav class="main-nav" aria-label="Nawigacja główna">
+                <a href="#start" class="nav-link" id="nav-start">Start</a>
+                <a href="#lista" class="nav-link" id="nav-lista">Katalog sal</a>
+                <a href="#formularz" class="nav-link nav-btn-danger" id="nav-formularz">⚠️ Zgłoś usterkę</a>
+            </nav>
         </div>
-      </div>
+    </header>
 
-      <h2>Często odwiedzane miejsca:</h2>
-      <div class="shortcuts-grid">
-        <div class="card" onclick="alert('Przejście do Sali 208 w katalogu')">
-          <div class="card-icon">💻</div>
-          <div>
-            <h3>Sala 208</h3>
-            <p>Laboratorium komputerowe · II piętro</p>
-          </div>
-          <span class="arrow">›</span>
+    <!-- KONTENER EKRANÓW (MODEL OŚ I SZPRYCHY) -->
+    <main class="main-content">
+
+        <!-- EKRAN 1: START (Zaczyna się od celu użytkownika, nie od powitania!) -->
+        <section id="screen-start" class="screen-view">
+            <div class="hero-goal-card">
+                <h1>Znajdź salę, sprawdź piętro i zaplanuj trasę na kampusie</h1>
+                <p class="hero-subtext">Wpisz numer sali, kawiarnię lub dziekanat. Sprawdź dostępność windy i wejść bez barier.</p>
+
+                <div class="search-action-bar">
+                    <input type="text" id="start-search-input" placeholder="Wpisz np. Sala 208, Dziekanat, Aula..." aria-label="Wyszukaj pomieszczenie">
+                    <button id="start-search-btn" class="btn btn-primary">Szukaj sali</button>
+                </div>
+            </div>
+
+            <div class="quick-access-section">
+                <h2>Wyraźne punkty startowe:</h2>
+                <div class="start-points-grid">
+                    <a href="#lista" class="point-card" onclick="filterByQuickCategory('laboratorium')">
+                        <span class="point-icon">💻</span>
+                        <div>
+                            <h3>Pracownie komputerowe</h3>
+                            <p>Sala 208, 209, 215 (II piętro Budynku A)</p>
+                        </div>
+                        <span class="point-arrow">›</span>
+                    </a>
+
+                    <a href="#szczegoly?id=4" class="point-card">
+                        <span class="point-icon">📂</span>
+                        <div>
+                            <h3>Dziekanat WNS (Pokój 14)</h3>
+                            <p>Parter Budynku Głównego · Sprawy studenckie</p>
+                        </div>
+                        <span class="point-arrow">›</span>
+                    </a>
+
+                    <a href="#szczegoly?id=5" class="point-card">
+                        <span class="point-icon">🛗</span>
+                        <div>
+                            <h3>Winda osobowa i podjazdy</h3>
+                            <p>Dostępność architektoniczna dla wózków</p>
+                        </div>
+                        <span class="point-arrow">›</span>
+                    </a>
+
+                    <a href="#formularz" class="point-card point-card-alert">
+                        <span class="point-icon">⚠️</span>
+                        <div>
+                            <h3>Zgłoś awarię lub usterkę</h3>
+                            <p>Nie działa winda? Błąd w opisie dojścia?</p>
+                        </div>
+                        <span class="point-arrow">›</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- EKRAN 2: LISTA SAL Z FILTRAMI (Dane ładowane w całości z pliku JSON) -->
+        <section id="screen-lista" class="screen-view">
+            <div class="catalog-header">
+                <div>
+                    <h2>Katalog pomieszczeń kampusu</h2>
+                    <p class="catalog-count" id="catalog-count">Ładowanie bazy danych...</p>
+                </div>
+                <div class="filter-controls">
+                    <input type="text" id="catalog-filter-input" placeholder="Filtruj listę po nazwie..." aria-label="Filtruj listę">
+                    <select id="catalog-category-select" aria-label="Wybierz kategorię">
+                        <option value="all">Wszystkie kategorie</option>
+                        <option value="laboratorium">Laboratoria komputerowe</option>
+                        <option value="wykladowa">Sale wykładowe i aule</option>
+                        <option value="administracja">Administracja i Dziekanat</option>
+                        <option value="infrastruktura">Infrastruktura i windy</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="places-grid" id="places-list-container">
+                <!-- Elementy wstawiane dynamicznie przez app.js z pliku miejsca.json -->
+            </div>
+        </section>
+
+        <!-- EKRAN 3: SZCZEGÓŁY WYBRANEJ SALI (Otwierany po ID, zachowuje stan po F5!) -->
+        <section id="screen-szczegoly" class="screen-view">
+            <div class="details-nav-bar">
+                <a href="#lista" class="btn btn-secondary">‹ Wróć do listy sal</a>
+                <span class="details-id-tag" id="details-badge-id">ID obiektu: -</span>
+            </div>
+
+            <article class="place-detail-card" id="place-detail-container">
+                <!-- Szczegóły renderowane przez app.js na podstawie ID z adresu URL -->
+            </article>
+        </section>
+
+        <!-- EKRAN 4: FORMULARZ ZGŁOSZEŃ (Wyróżnione polecenie główne, pola z etykietami) -->
+        <section id="screen-formularz" class="screen-view">
+            <div class="form-wrapper">
+                <div class="form-header-box">
+                    <h2>Zgłoszenie usterki lub błędu w opisie trasy</h2>
+                    <p>Pomóż nam dbać o aktualność informacji o infrastrukturze i dostępności kampusu.</p>
+                </div>
+
+                <form id="fault-report-form" class="standard-form" onsubmit="event.preventDefault(); submitForm();">
+                    <div class="form-group">
+                        <label for="form-place-select">Pomieszczenie lub obiekt, którego dotyczy zgłoszenie: *</label>
+                        <select id="form-place-select" required>
+                            <option value="">-- Wybierz z listy --</option>
+                            <!-- Opcje ładowane dynamicznie z bazy JSON -->
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="form-category">Typ usterki / problemu: *</label>
+                        <select id="form-category" required>
+                            <option value="awaria_windy">Awaria windy / brak dostępu dla wózków</option>
+                            <option value="blad_trasy">Błędny opis trasy dojścia lub numeru piętra</option>
+                            <option value="zamknieta_sala">Sala zamknięta w godzinach zajęć</option>
+                            <option value="inne">Inna usterka infrastruktury</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="form-description">Szczegółowy opis problemu: *</label>
+                        <textarea id="form-description" rows="4" placeholder="Podaj szczegóły, np. winda zatrzymała się na I piętrze..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="form-reporter-email">Twój adres e-mail (do powiadomienia o naprawie):</label>
+                        <input type="email" id="form-reporter-email" placeholder="student@uczelnia.edu.pl">
+                    </div>
+
+                    <div class="form-actions-bar">
+                        <!-- WYRÓŻNIONE POLECENIE GŁÓWNE -->
+                        <button type="submit" class="btn btn-primary btn-large">Wyślij zgłoszenie usterki</button>
+                        <!-- POLECENIE DRUGORZĘDNE -->
+                        <button type="reset" class="btn btn-secondary">Wyczyść formularz</button>
+                        <a href="#start" class="btn btn-tertiary">Anuluj i wróć na Start</a>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- RAMY GRAFICZNE: WSPÓLNA STOPKA -->
+    <footer class="app-footer">
+        <div class="footer-inner">
+            <p><strong>KampusNav</strong> · System Informacji Przestrzennej Kampusu Uczelni</p>
+            <p class="footer-meta">Projekt MOIU 2026/27 · Zespół 19 (Nikodem Stasiak, Mateusz Sosiński)</p>
         </div>
+    </footer>
 
-        <div class="card" onclick="alert('Przejście do Dziekanatu')">
-          <div class="card-icon">📂</div>
-          <div>
-            <h3>Dziekanat WNS</h3>
-            <p>Pokój 14 · Parter Budynku Głównego</p>
-          </div>
-          <span class="arrow">›</span>
-        </div>
-
-        <div class="card" onclick="alert('Przejście do Sali 105')">
-          <div class="card-icon">🎓</div>
-          <div>
-            <h3>Sala 105</h3>
-            <p>Audytorium im. Prof. Nowaka · I piętro</p>
-          </div>
-          <span class="arrow">›</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- EKRAN 2: KATALOG SAL (SZPRYCHA 1 - SZKIELET) -->
-    <section id="screen-catalog" class="screen">
-      <div class="placeholder-box">
-        <h2>Katalog sal i wyszukiwarka</h2>
-        <p>Tutaj znajdzie się widok dwupanelowy z listą sal i opisem dojścia (do dokończenia na L6).</p>
-        <button class="btn-secondary" onclick="goToScreen('home')">‹ Wróć na ekran startowy</button>
-      </div>
-    </section>
-
-    <!-- EKRAN 3: ZGŁOSZENIE USTERKI (SZPRYCHA 2 - SZKIELET) -->
-    <section id="screen-report" class="screen">
-      <div class="placeholder-box">
-        <h2>Formularz zgłoszenia awarii windy / błędu w opisie</h2>
-        <p>Tutaj znajdzie się formularz z walidacją pól (do dokończenia na L6).</p>
-        <button class="btn-secondary" onclick="goToScreen('home')">‹ Wróć na ekran startowy</button>
-      </div>
-    </section>
-
-  </main>
-
-  <script src="app.js"></script>
+    <script src="app.js"></script>
 </body>
 </html>
