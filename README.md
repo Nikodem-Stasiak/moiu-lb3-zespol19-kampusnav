@@ -13,6 +13,7 @@ Kierunek: Informatyka / semestr zimowy 2026/27
 * **Skład zespołu:**
   * **Nikodem Stasiak** (nr albumu: `177944`)
   * **Mateusz Sosiński** (nr albumu: `180055`)
+  * **Mateusz Ratyński** (nr albumu: `177919`)
 
 ---
 
