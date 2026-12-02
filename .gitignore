@@ -1,0 +1,15 @@
+# Środowisko i edytory
+.vscode/
+.idea/
+*.swp
+*.sublime-project
+*.sublime-workspace
+
+# Pliki systemowe
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Logi i pliki tymczasowe
+*.log
+node_modules/
